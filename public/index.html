@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>📸 Image Uploader</title>
+  <style>
+    /* Reset and base styles */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #74ebd5, #ACB6E5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      color: #333;
+    }
+
+    .container {
+      background: #fff;
+      border-radius: 16px;
+      padding: 40px 30px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      width: 90%;
+      max-width: 420px;
+      transition: transform 0.3s ease;
+    }
+
+    .container:hover {
+      transform: translateY(-3px);
+    }
+
+    h2 {
+      font-size: 1.8rem;
+      margin-bottom: 20px;
+      color: #444;
+    }
+
+    input[type="file"] {
+      display: block;
+      margin: 20px auto;
+      padding: 12px;
+      border: 2px dashed #aaa;
+      border-radius: 12px;
+      width: 100%;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    input[type="file"]:hover {
+      border-color: #74b9ff;
+      background: #f0f9ff;
+    }
+
+    button {
+      background: #0984e3;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: background 0.3s ease;
+    }
+
+    button:hover {
+      background: #74b9ff;
+    }
+
+    #result {
+      margin-top: 25px;
+      font-size: 0.95rem;
+      word-wrap: break-word;
+    }
+
+    #result a {
+      color: #0984e3;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    #result img {
+      display: block;
+      margin: 15px auto 0;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Mobile adjustments */
+    @media (max-width: 480px) {
+      .container {
+        padding: 30px 20px;
+      }
+
+      h2 {
+        font-size: 1.4rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>📸 Upload Image to Cloudinary</h2>
+    <input type="file" id="imageInput" accept="image/*" />
+    <button onclick="uploadImage()">Upload</button>
+    <p id="result"></p>
+  </div>
+
+  <script>
+    async function uploadImage() {
+      const file = document.getElementById("imageInput").files[0];
+      if (!file) return alert("Please select an image first!");
+
+      const formData = new FormData();
+      formData.append("image", file);
+
+      document.getElementById("result").innerHTML = "⏳ Uploading...";
+
+      try {
+        const res = await fetch("/upload", {
+          method: "POST",
+          body: formData,
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          document.getElementById("result").innerHTML = `
+            ✅ Uploaded Successfully!<br><br>
+            <strong>Public URL:</strong><br>
+            <a href="${data.url}" target="_blank">${data.url}</a>
+            <br><br>
+            <img src="${data.url}" width="250" alt="Uploaded Image"/>
+          `;
+        } else {
+          document.getElementById("result").innerHTML = "❌ Upload failed!";
+        }
+      } catch (err) {
+        console.error(err);
+        document.getElementById("result").innerText = "⚠️ Something went wrong!";
+      }
+    }
+  </script>
+</body>
+</html>
