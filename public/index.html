@@ -92,6 +92,22 @@
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
     }
 
+    #copyBtn {
+      margin-top: 10px;
+      background: #00b894;
+    }
+
+    #copyBtn:hover {
+      background: #55efc4;
+    }
+
+    #copyMsg {
+      color: #2ecc71;
+      margin-top: 8px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
     /* Mobile adjustments */
     @media (max-width: 480px) {
       .container {
@@ -133,8 +149,11 @@
           document.getElementById("result").innerHTML = `
             ✅ Uploaded Successfully!<br><br>
             <strong>Public URL:</strong><br>
-            <a href="${data.url}" target="_blank">${data.url}</a>
+            <a href="${data.url}" id="imageLink" target="_blank">${data.url}</a>
             <br><br>
+            <button id="copyBtn" onclick="copyLink()">Copy Link</button>
+            <div id="copyMsg">✅ Copied!</div>
+            <br>
             <img src="${data.url}" width="250" alt="Uploaded Image"/>
           `;
         } else {
@@ -144,6 +163,15 @@
         console.error(err);
         document.getElementById("result").innerText = "⚠️ Something went wrong!";
       }
+    }
+
+    function copyLink() {
+      const link = document.getElementById("imageLink").href;
+      navigator.clipboard.writeText(link).then(() => {
+        const msg = document.getElementById("copyMsg");
+        msg.style.display = "block";
+        setTimeout(() => (msg.style.display = "none"), 2000);
+      });
     }
   </script>
 </body>
